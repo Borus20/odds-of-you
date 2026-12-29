@@ -44,4 +44,4 @@ npm test         # the odds, the link code, all languages
 npm run build    # static files in dist/
 ```
 
-All rights reserved.
+All rights reserved. See [LICENSE](LICENSE).
