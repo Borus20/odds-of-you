@@ -3,6 +3,8 @@
 Fourteen small questions about your body and mind (eye colour, blood group, whether bright sun makes you
 sneeze) and one number: how many people you would have to meet to find another you.
 
+![A blue iris with an orange rim; the result says one in 1,840,000,000](docs/result.webp)
+
 Every answer changes an iris drawn by a shader. At the end there is a picture for a story and a link for a
 friend: they answer the same questions, then see who is the rarer one and what the two of you share.
 
