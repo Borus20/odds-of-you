@@ -1,116 +1,78 @@
-import type { QId } from './data.ts';
-import type { Tier } from './odds.ts';
+import { ar } from './texts/ar.ts';
+import { de } from './texts/de.ts';
+import { en } from './texts/en.ts';
+import { es } from './texts/es.ts';
+import { fr } from './texts/fr.ts';
+import { hi } from './texts/hi.ts';
+import { id } from './texts/id.ts';
+import { it } from './texts/it.ts';
+import { ja } from './texts/ja.ts';
+import { ko } from './texts/ko.ts';
+import { pt } from './texts/pt.ts';
+import { ru } from './texts/ru.ts';
+import { tr } from './texts/tr.ts';
+import { zh } from './texts/zh.ts';
+import type { Dict } from './texts/types.ts';
 
-/** q: the question, h: how to check it, o: answers in the order of data.ts, s: what the trait does to the iris */
-interface Q { q: string; h: string; o: string[]; n: string; s: string[] }
-export interface Dict {
-  title: string; lead: string; start: string; note: string; onein: string; people: string; skip: string; back: string; step: string;
-  tiers: Record<Tier, string>; you: string; rarer: string; alike: string; nobody: string; share: string; copy: string; copied: string; save: string; again: string; name: string;
-  read: string; readp: string; plain: string; stad: string; meet: string; meetNever: string; method: string; methodp: string[]; sources: string; rough: string;
-  challenge: string; challenged: string; accept: string; duel: string; winMe: string; winThem: string; tie: string; same: string; none: string; friend: string; me: string; skipped: string; text: string; see: string; nogl: string; common: string;
-  q: Record<QId, Q>;
-}
-const en: Dict = {
-  title: 'The Odds of You', lead: 'Fourteen small facts about your body and mind. One number: how many people you would have to meet to find another you.', start: 'Find out', note: 'About a minute. Nothing leaves your browser.', onein: '1 in', people: 'people share this answer', skip: "I don't know", back: 'Back', step: '{a} of {b}',
-  tiers: { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic' }, you: 'You are one in', rarer: 'Rarer than {p}% of people', alike: 'People like you on Earth: about {n}', nobody: 'By the numbers, nobody like you should exist. And yet here you are.', share: 'Share my card', copy: 'Copy a challenge link', copied: 'Link copied', save: 'Save the picture', again: 'Start over', name: 'Name for the card (optional)',
-  read: 'How to read your iris', readp: 'It is drawn from your answers alone. The same answers always give the same iris.', plain: 'In plain numbers', stad: 'You would have to search {n} full football stadiums to find one more person like you.', meet: 'Meeting ten new people a day, you would run into your match in about {n} years.', meetNever: 'Meeting ten new people a day, you would run into your match within {n} days.', method: 'Is this true?', methodp: ['Every answer has a known share of people who would give it. We multiply the shares. Hair is counted together with eye colour, because they go together; the rest is treated as independent, which is close but not exact.', 'Any long list of facts makes everybody look rare. So the rank does not come from the big number: we ask the same questions of 60,000 simulated people and see how many of them turn out rarer than you.', 'It is a game with honest arithmetic, not a medical test.'], sources: 'Where the numbers come from', rough: 'rough estimate',
-  challenge: 'What are your odds?', challenged: '{n} is one in {x}. And you?', accept: 'Take the test', duel: 'You and {n}', winMe: 'You are the rarer one.', winThem: '{n} is the rarer one.', tie: 'A perfect tie. Suspicious.', same: 'You share: {l}.', none: 'You have not one answer in common.', friend: 'Your friend', me: 'You', skipped: 'skipped', text: 'I am one in {x}. What are your odds?', see: 'What you see', nogl: 'Your browser cannot draw the iris (WebGL is off), but the numbers still work.', common: 'most people',
-  q: {
-    eyes: { n: 'Eye colour', q: 'What colour are your eyes?', h: 'Without contact lenses.', o: ['Brown', 'Blue', 'Hazel', 'Amber', 'Grey', 'Green', 'Two different'], s: ['the colour of the iris'] },
-    hair: { n: 'Hair', q: 'What was your hair colour at fifteen?', h: 'The one you were given, not the one you bought.', o: ['Black or nearly', 'Brown', 'Blond', 'Red'], s: ['the fringe around the iris'] },
-    hand: { n: 'Hand', q: 'Which hand do you write and throw with?', h: 'Mixed: some things left, some right.', o: ['Right', 'Left', 'Mixed'], s: ['fibres turn clockwise', 'fibres turn the other way', 'fibres run straight'] },
-    blood: { n: 'Blood', q: 'What is your blood group?', h: 'It is on your donor card or in old hospital papers.', o: ['O+', 'A+', 'B+', 'AB+', 'O−', 'A−', 'B−', 'AB−'], s: ['the red beads: more for rarer letters, hollow for negative'] },
-    twin: { n: 'Birth', q: 'Were you born a twin?', h: 'Triplets, you count too.', o: ['No', 'Yes'], s: ['one pupil', 'two pupils grown together'] },
-    wrist: { n: 'Wrist', q: 'Is there a cord in the middle of your wrist?', h: 'Touch your thumb to your little finger and bend the wrist a little. Look at both arms.', o: ['Yes, on both', 'Missing on one or both'], s: ['an unbroken fringe', 'a gap in the fringe'] },
-    sun: { n: 'Sun', q: 'Does stepping into bright sun make you sneeze?', h: 'It is a real reflex, and it runs in families.', o: ['No', 'Yes'], s: ['a calm centre', 'rays from the pupil'] },
-    tongue: { n: 'Tongue', q: 'Can you roll your tongue into a tube?', h: 'Go on. Nobody is looking.', o: ['Yes', 'No'], s: ['a wavy inner edge', 'a smooth inner edge'] },
-    mind: { n: 'Mind’s eye', q: 'Close your eyes and picture an apple. What is there?', h: 'Not what you know about the apple. What you see.', o: ['A picture', 'Something dim', 'Nothing at all', 'As clear as a real one'], s: ['a dark pupil', 'a faint ring in the pupil', 'an empty ring in the pupil', 'a galaxy in the pupil'] },
-    syn: { n: 'Mixed senses', q: 'Do letters, days or sounds have their own colours for you?', h: 'Always the same ones, since childhood, without trying.', o: ['No', 'Yes'], s: ['one palette', 'a rainbow in the fibres'] },
-    teeth: { n: 'Wisdom teeth', q: 'Was at least one of your wisdom teeth never there?', h: 'Never grew and not on the X-ray. Pulled ones existed.', o: ['No, I had all four', 'Yes, one or more missing'], s: ['four solid corner marks', 'one hollow corner mark'] },
-    plate: { n: 'Colour vision', q: 'Which number is hidden here?', h: 'Turn off night mode on your screen first.', o: ['Sees the number', 'Sees it differently'], s: ['smooth fibres', 'a mosaic of dots'] },
-    lang: { n: 'Languages', q: 'In how many languages can you hold a conversation?', h: 'Ordering a beer does not count.', o: ['One', 'Two', 'Three', 'Four or more'], s: ['one ring', 'two rings', 'three rings', 'four rings'] },
-    leap: { n: 'Birthday', q: 'Were you born on 29 February?', h: 'The rarest birthday there is.', o: ['No', 'Yes'], s: ['plain fibres', 'gold leaf'] },
-  },
-};
-const ru: Dict = {
-  title: 'Один на сколько', lead: 'Четырнадцать мелочей о твоём теле и голове. Одно число: сколько людей нужно встретить, чтобы найти второго тебя.', start: 'Узнать', note: 'Около минуты. Ответы не покидают твой браузер.', onein: '1 на', people: 'с таким же ответом', skip: 'Не знаю', back: 'Назад', step: '{a} из {b}',
-  tiers: { common: 'Обычный', uncommon: 'Необычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный', mythic: 'Мифический' }, you: 'Ты один на', rarer: 'Реже, чем {p}% людей', alike: 'Таких, как ты, на Земле: примерно {n}', nobody: 'По расчёту такого человека быть не должно. А ты есть.', share: 'Поделиться карточкой', copy: 'Скопировать вызов другу', copied: 'Ссылка скопирована', save: 'Сохранить картинку', again: 'Пройти заново', name: 'Имя на карточке (необязательно)',
-  read: 'Как читать свою радужку', readp: 'Она нарисована только по твоим ответам. Одинаковые ответы всегда дают одинаковую радужку.', plain: 'Простыми словами', stad: 'Чтобы найти ещё одного такого же, придётся обыскать полных стадионов: {n}.', meet: 'Если знакомиться с десятью людьми в день, твой двойник попадётся примерно через {n} лет.', meetNever: 'Если знакомиться с десятью людьми в день, твой двойник попадётся за дней: {n}.', method: 'Это правда?', methodp: ['Для каждого ответа известно, какая доля людей ответила бы так же. Мы перемножаем доли. Волосы считаем вместе с цветом глаз, потому что они связаны; остальное считаем независимым. Это близко к правде, но не точно.', 'Если задать достаточно вопросов, редким окажется каждый. Поэтому ранг берётся не из большого числа: мы задаём те же вопросы 60 000 смоделированных людей и смотрим, сколько из них реже тебя.', 'Это игра с честной арифметикой, а не медицинский тест.'], sources: 'Откуда цифры', rough: 'грубая оценка',
-  challenge: 'А ты один на сколько?', challenged: '{n}: один на {x}. А ты?', accept: 'Пройти тест', duel: 'Ты и {n}', winMe: 'Реже оказался ты.', winThem: 'Реже: {n}.', tie: 'Ничья. Подозрительно.', same: 'Совпало: {l}.', none: 'Ни одного общего ответа.', friend: 'Твой друг', me: 'Ты', skipped: 'пропущено', text: 'Я один на {x}. А ты?', see: 'Что видно', nogl: 'Браузер не может нарисовать радужку (WebGL выключен), но числа считаются.', common: 'у большинства',
-  q: {
-    eyes: { n: 'Цвет глаз', q: 'Какого цвета у тебя глаза?', h: 'Без цветных линз.', o: ['Карие', 'Голубые', 'Ореховые', 'Янтарные', 'Серые', 'Зелёные', 'Разные'], s: ['цвет самой радужки'] },
-    hair: { n: 'Волосы', q: 'Какие волосы были у тебя в пятнадцать лет?', h: 'Те, что достались, а не те, что куплены.', o: ['Чёрные или почти', 'Русые, каштановые', 'Светлые', 'Рыжие'], s: ['бахрома вокруг радужки'] },
-    hand: { n: 'Рука', q: 'Какой рукой ты пишешь и бросаешь?', h: 'Обеими: что-то левой, что-то правой.', o: ['Правой', 'Левой', 'Обеими'], s: ['волокна закручены в одну сторону', 'волокна закручены в обратную сторону', 'волокна идут прямо'] },
-    blood: { n: 'Кровь', q: 'Какая у тебя группа крови?', h: 'O это первая, A вторая, B третья, AB четвёртая.', o: ['O+', 'A+', 'B+', 'AB+', 'O−', 'A−', 'B−', 'AB−'], s: ['красные бусины: чем реже буква, тем их больше; полые при отрицательном резусе'] },
-    twin: { n: 'Рождение', q: 'У тебя есть близнец?', h: 'Двойняшки и тройняшки тоже считаются.', o: ['Нет', 'Да'], s: ['один зрачок', 'два сросшихся зрачка'] },
-    wrist: { n: 'Запястье', q: 'Видна ли жила посередине запястья?', h: 'Соедини большой палец с мизинцем и чуть согни кисть. Проверь обе руки.', o: ['Да, на обеих', 'Нет на одной или на обеих'], s: ['сплошная бахрома', 'разрыв в бахроме'] },
-    sun: { n: 'Солнце', q: 'Чихаешь, когда выходишь на яркое солнце?', h: 'Это настоящий рефлекс, и он передаётся в семье.', o: ['Нет', 'Да'], s: ['спокойный центр', 'лучи от зрачка'] },
-    tongue: { n: 'Язык', q: 'Можешь свернуть язык трубочкой?', h: 'Давай, никто не смотрит.', o: ['Да', 'Нет'], s: ['волнистый внутренний край', 'ровный внутренний край'] },
-    mind: { n: 'Воображение', q: 'Закрой глаза и представь яблоко. Что там?', h: 'Не то, что ты знаешь о яблоке, а то, что видишь.', o: ['Картинка', 'Что-то смутное', 'Совсем ничего', 'Чётко, как настоящее'], s: ['тёмный зрачок', 'бледное кольцо в зрачке', 'пустое кольцо в зрачке', 'галактика в зрачке'] },
-    syn: { n: 'Смешанные чувства', q: 'Есть ли у букв, дней или звуков свои цвета?', h: 'Всегда одни и те же, с детства, без усилий.', o: ['Нет', 'Да'], s: ['одна палитра', 'радуга в волокнах'] },
-    teeth: { n: 'Зубы мудрости', q: 'Хотя бы одного зуба мудрости у тебя никогда не было?', h: 'Не вырос, и на снимке его нет. Удалённые были.', o: ['Были все четыре', 'Одного или больше не было'], s: ['четыре целые метки по углам', 'одна полая метка'] },
-    plate: { n: 'Цветовое зрение', q: 'Какое число здесь спрятано?', h: 'Сначала выключи ночной режим экрана.', o: ['Видит число', 'Видит иначе'], s: ['гладкие волокна', 'мозаика из точек'] },
-    lang: { n: 'Языки', q: 'На скольких языках ты можешь поддержать разговор?', h: 'Заказать пиво не считается.', o: ['На одном', 'На двух', 'На трёх', 'На четырёх и больше'], s: ['одно кольцо', 'два кольца', 'три кольца', 'четыре кольца'] },
-    leap: { n: 'День рождения', q: 'Твой день рождения 29 февраля?', h: 'Самая редкая дата в календаре.', o: ['Нет', 'Да'], s: ['обычные волокна', 'сусальное золото'] },
-  },
-};
-const de: Dict = {
-  title: 'Einer von wie vielen', lead: 'Vierzehn kleine Fakten über Körper und Kopf. Eine Zahl: wie viele Menschen du treffen müsstest, um dir selbst zu begegnen.', start: 'Herausfinden', note: 'Dauert etwa eine Minute. Nichts verlässt deinen Browser.', onein: '1 von', people: 'mit derselben Antwort', skip: 'Weiß ich nicht', back: 'Zurück', step: '{a} von {b}',
-  tiers: { common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten', epic: 'Episch', legendary: 'Legendär', mythic: 'Mythisch' }, you: 'Du bist 1 von', rarer: 'Seltener als {p} % der Menschen', alike: 'Menschen wie du auf der Erde: etwa {n}', nobody: 'Rechnerisch dürfte es dich nicht geben. Und doch bist du da.', share: 'Karte teilen', copy: 'Link zum Herausfordern kopieren', copied: 'Link kopiert', save: 'Bild speichern', again: 'Noch einmal', name: 'Name auf der Karte (freiwillig)',
-  read: 'So liest du deine Iris', readp: 'Sie entsteht nur aus deinen Antworten. Gleiche Antworten ergeben immer dieselbe Iris.', plain: 'Einfach gesagt', stad: 'Du müsstest {n} volle Fußballstadien absuchen, um noch jemanden wie dich zu finden.', meet: 'Bei zehn neuen Menschen am Tag würdest du dein Gegenstück in etwa {n} Jahren treffen.', meetNever: 'Bei zehn neuen Menschen am Tag würdest du dein Gegenstück innerhalb von {n} Tagen treffen.', method: 'Stimmt das?', methodp: ['Für jede Antwort ist bekannt, welcher Anteil der Menschen sie geben würde. Diese Anteile multiplizieren wir. Haare zählen zusammen mit der Augenfarbe, weil beides zusammenhängt; den Rest behandeln wir als unabhängig. Das ist nah dran, aber nicht exakt.', 'Mit genug Fragen wird jeder selten. Der Rang kommt deshalb nicht aus der großen Zahl: Wir stellen 60.000 simulierten Menschen dieselben Fragen und zählen, wie viele seltener sind als du.', 'Ein Spiel mit ehrlicher Rechnung, kein medizinischer Test.'], sources: 'Woher die Zahlen kommen', rough: 'grobe Schätzung',
-  challenge: 'Und du?', challenged: '{n} ist 1 von {x}. Und du?', accept: 'Test machen', duel: 'Du und {n}', winMe: 'Du bist seltener.', winThem: '{n} ist seltener.', tie: 'Unentschieden. Verdächtig.', same: 'Gemeinsam: {l}.', none: 'Keine einzige gemeinsame Antwort.', friend: 'Dein Freund', me: 'Du', skipped: 'übersprungen', text: 'Ich bin 1 von {x}. Und du?', see: 'Was man sieht', nogl: 'Dein Browser kann die Iris nicht zeichnen (WebGL ist aus), aber die Zahlen stimmen.', common: 'bei den meisten',
-  q: {
-    eyes: { n: 'Augenfarbe', q: 'Welche Farbe haben deine Augen?', h: 'Ohne farbige Linsen.', o: ['Braun', 'Blau', 'Haselnuss', 'Bernstein', 'Grau', 'Grün', 'Zwei verschiedene'], s: ['die Farbe der Iris'] },
-    hair: { n: 'Haare', q: 'Welche Haarfarbe hattest du mit fünfzehn?', h: 'Die mitgelieferte, nicht die gekaufte.', o: ['Schwarz oder fast', 'Braun', 'Blond', 'Rot'], s: ['der Kranz um die Iris'] },
-    hand: { n: 'Hand', q: 'Mit welcher Hand schreibst und wirfst du?', h: 'Beide: manches links, manches rechts.', o: ['Rechts', 'Links', 'Beide'], s: ['Fasern drehen sich in eine Richtung', 'Fasern drehen sich andersherum', 'Fasern laufen gerade'] },
-    blood: { n: 'Blut', q: 'Welche Blutgruppe hast du?', h: 'Steht im Blutspendeausweis oder in alten Klinikpapieren.', o: ['0+', 'A+', 'B+', 'AB+', '0−', 'A−', 'B−', 'AB−'], s: ['rote Perlen: mehr bei selteneren Gruppen, hohl bei negativ'] },
-    twin: { n: 'Geburt', q: 'Bist du ein Zwilling?', h: 'Drillinge zählen auch.', o: ['Nein', 'Ja'], s: ['eine Pupille', 'zwei verwachsene Pupillen'] },
-    wrist: { n: 'Handgelenk', q: 'Siehst du eine Sehne in der Mitte des Handgelenks?', h: 'Daumen an den kleinen Finger, Handgelenk leicht beugen. Beide Arme prüfen.', o: ['Ja, an beiden', 'Fehlt an einem oder beiden'], s: ['geschlossener Kranz', 'eine Lücke im Kranz'] },
-    sun: { n: 'Sonne', q: 'Musst du niesen, wenn du in die helle Sonne trittst?', h: 'Ein echter Reflex, der in Familien vorkommt.', o: ['Nein', 'Ja'], s: ['ruhige Mitte', 'Strahlen aus der Pupille'] },
-    tongue: { n: 'Zunge', q: 'Kannst du die Zunge zu einer Röhre rollen?', h: 'Los, es schaut keiner.', o: ['Ja', 'Nein'], s: ['welliger Innenrand', 'glatter Innenrand'] },
-    mind: { n: 'Inneres Auge', q: 'Schließ die Augen und stell dir einen Apfel vor. Was ist da?', h: 'Nicht was du über den Apfel weißt. Was du siehst.', o: ['Ein Bild', 'Etwas Verschwommenes', 'Gar nichts', 'Klar wie ein echter'], s: ['dunkle Pupille', 'schwacher Ring in der Pupille', 'leerer Ring in der Pupille', 'eine Galaxie in der Pupille'] },
-    syn: { n: 'Gemischte Sinne', q: 'Haben Buchstaben, Tage oder Töne für dich eigene Farben?', h: 'Immer dieselben, seit der Kindheit, ohne Mühe.', o: ['Nein', 'Ja'], s: ['eine Farbwelt', 'ein Regenbogen in den Fasern'] },
-    teeth: { n: 'Weisheitszähne', q: 'Hat dir mindestens ein Weisheitszahn schon immer gefehlt?', h: 'Nie gewachsen und nicht auf dem Röntgenbild. Gezogene gab es.', o: ['Nein, alle vier waren da', 'Ja, einer oder mehrere'], s: ['vier volle Eckmarken', 'eine hohle Eckmarke'] },
-    plate: { n: 'Farbensehen', q: 'Welche Zahl ist hier versteckt?', h: 'Schalte vorher den Nachtmodus aus.', o: ['Sieht die Zahl', 'Sieht sie anders'], s: ['glatte Fasern', 'ein Mosaik aus Punkten'] },
-    lang: { n: 'Sprachen', q: 'In wie vielen Sprachen kannst du dich unterhalten?', h: 'Ein Bier bestellen zählt nicht.', o: ['In einer', 'In zwei', 'In drei', 'In vier oder mehr'], s: ['ein Ring', 'zwei Ringe', 'drei Ringe', 'vier Ringe'] },
-    leap: { n: 'Geburtstag', q: 'Hast du am 29. Februar Geburtstag?', h: 'Der seltenste Geburtstag überhaupt.', o: ['Nein', 'Ja'], s: ['schlichte Fasern', 'Blattgold'] },
-  },
-};
-const es: Dict = {
-  title: 'Uno entre cuántos', lead: 'Catorce detalles de tu cuerpo y tu mente. Un número: a cuánta gente tendrías que conocer para encontrar a otro como tú.', start: 'Descúbrelo', note: 'Un minuto, más o menos. Nada sale de tu navegador.', onein: '1 entre', people: 'con la misma respuesta', skip: 'No lo sé', back: 'Atrás', step: '{a} de {b}',
-  tiers: { common: 'Común', uncommon: 'Poco común', rare: 'Raro', epic: 'Épico', legendary: 'Legendario', mythic: 'Mítico' }, you: 'Eres 1 entre', rarer: 'Más raro que el {p} % de la gente', alike: 'Personas como tú en la Tierra: unas {n}', nobody: 'Según los números, no deberías existir. Y aquí estás.', share: 'Compartir mi tarjeta', copy: 'Copiar enlace de reto', copied: 'Enlace copiado', save: 'Guardar la imagen', again: 'Empezar de nuevo', name: 'Nombre en la tarjeta (opcional)',
-  read: 'Cómo leer tu iris', readp: 'Se dibuja solo con tus respuestas. Las mismas respuestas dan siempre el mismo iris.', plain: 'En palabras sencillas', stad: 'Tendrías que buscar en {n} estadios llenos para encontrar a otra persona como tú.', meet: 'Conociendo a diez personas al día, darías con tu igual en unos {n} años.', meetNever: 'Conociendo a diez personas al día, darías con tu igual en menos de {n} días.', method: '¿Es verdad?', methodp: ['De cada respuesta se sabe qué parte de la gente la daría. Multiplicamos esas partes. El pelo se cuenta junto con el color de ojos, porque van unidos; lo demás se trata como independiente, que es aproximado pero no exacto.', 'Con suficientes preguntas, cualquiera parece raro. Por eso el rango no sale del número grande: hacemos las mismas preguntas a 60.000 personas simuladas y contamos cuántas son más raras que tú.', 'Es un juego con cuentas honestas, no una prueba médica.'], sources: 'De dónde salen los números', rough: 'estimación aproximada',
-  challenge: '¿Y tú?', challenged: '{n} es 1 entre {x}. ¿Y tú?', accept: 'Hacer el test', duel: 'Tú y {n}', winMe: 'Tú eres más raro.', winThem: '{n} gana en rareza.', tie: 'Empate perfecto. Sospechoso.', same: 'Compartís: {l}.', none: 'Ni una sola respuesta en común.', friend: 'Tu amigo', me: 'Tú', skipped: 'omitido', text: 'Soy 1 entre {x}. ¿Y tú?', see: 'Qué se ve', nogl: 'Tu navegador no puede dibujar el iris (WebGL desactivado), pero los números funcionan.', common: 'la mayoría',
-  q: {
-    eyes: { n: 'Color de ojos', q: '¿De qué color son tus ojos?', h: 'Sin lentillas de color.', o: ['Marrones', 'Azules', 'Avellana', 'Ámbar', 'Grises', 'Verdes', 'Uno de cada'], s: ['el color del iris'] },
-    hair: { n: 'Pelo', q: '¿De qué color era tu pelo a los quince años?', h: 'El que te tocó, no el que compraste.', o: ['Negro o casi', 'Castaño', 'Rubio', 'Pelirrojo'], s: ['el fleco alrededor del iris'] },
-    hand: { n: 'Mano', q: '¿Con qué mano escribes y lanzas?', h: 'Mixto: unas cosas con una, otras con otra.', o: ['Derecha', 'Izquierda', 'Mixto'], s: ['las fibras giran hacia un lado', 'las fibras giran al revés', 'las fibras van rectas'] },
-    blood: { n: 'Sangre', q: '¿Cuál es tu grupo sanguíneo?', h: 'Está en el carné de donante o en papeles del hospital.', o: ['O+', 'A+', 'B+', 'AB+', 'O−', 'A−', 'B−', 'AB−'], s: ['cuentas rojas: más cuanto más raro, huecas si es negativo'] },
-    twin: { n: 'Nacimiento', q: '¿Tienes un hermano gemelo o mellizo?', h: 'Los trillizos también cuentan.', o: ['No', 'Sí'], s: ['una pupila', 'dos pupilas unidas'] },
-    wrist: { n: 'Muñeca', q: '¿Ves un tendón en el centro de la muñeca?', h: 'Junta el pulgar con el meñique y dobla un poco la muñeca. Mira los dos brazos.', o: ['Sí, en las dos', 'Falta en una o en las dos'], s: ['un fleco completo', 'un hueco en el fleco'] },
-    sun: { n: 'Sol', q: '¿Estornudas al salir a pleno sol?', h: 'Es un reflejo real y viene de familia.', o: ['No', 'Sí'], s: ['un centro tranquilo', 'rayos desde la pupila'] },
-    tongue: { n: 'Lengua', q: '¿Puedes enrollar la lengua como un tubo?', h: 'Venga, nadie mira.', o: ['Sí', 'No'], s: ['borde interior ondulado', 'borde interior liso'] },
-    mind: { n: 'Ojo de la mente', q: 'Cierra los ojos e imagina una manzana. ¿Qué hay?', h: 'No lo que sabes de la manzana. Lo que ves.', o: ['Una imagen', 'Algo borroso', 'Nada de nada', 'Nítida como una real'], s: ['pupila oscura', 'un anillo tenue en la pupila', 'un anillo vacío en la pupila', 'una galaxia en la pupila'] },
-    syn: { n: 'Sentidos mezclados', q: '¿Las letras, los días o los sonidos tienen color para ti?', h: 'Siempre los mismos, desde la infancia, sin esfuerzo.', o: ['No', 'Sí'], s: ['una sola paleta', 'un arcoíris en las fibras'] },
-    teeth: { n: 'Muelas del juicio', q: '¿Alguna muela del juicio nunca existió?', h: 'No salió ni aparece en la radiografía. Las extraídas existieron.', o: ['No, tuve las cuatro', 'Sí, faltó alguna'], s: ['cuatro marcas llenas en las esquinas', 'una marca hueca'] },
-    plate: { n: 'Visión del color', q: '¿Qué número se esconde aquí?', h: 'Apaga antes el modo nocturno.', o: ['Ve el número', 'Lo ve de otra forma'], s: ['fibras lisas', 'un mosaico de puntos'] },
-    lang: { n: 'Idiomas', q: '¿En cuántos idiomas puedes mantener una conversación?', h: 'Pedir una cerveza no cuenta.', o: ['En uno', 'En dos', 'En tres', 'En cuatro o más'], s: ['un anillo', 'dos anillos', 'tres anillos', 'cuatro anillos'] },
-    leap: { n: 'Cumpleaños', q: '¿Naciste un 29 de febrero?', h: 'El cumpleaños más raro que existe.', o: ['No', 'Sí'], s: ['fibras sencillas', 'pan de oro'] },
-  },
-};
-export const LANGS = { en, ru, de, es } as const;
+export const LANGS = { en, es, pt, fr, de, it, ru, tr, zh, ja, ko, hi, id, ar };
 export type Lang = keyof typeof LANGS;
-export const LANG_NAMES: Record<Lang, string> = { en: 'English', ru: 'Русский', de: 'Deutsch', es: 'Español' };
+
+export const LANG_NAMES: Record<Lang, string> = {
+  en: 'English',
+  es: 'Español',
+  pt: 'Português',
+  fr: 'Français',
+  de: 'Deutsch',
+  it: 'Italiano',
+  ru: 'Русский',
+  tr: 'Türkçe',
+  zh: '中文',
+  ja: '日本語',
+  ko: '한국어',
+  hi: 'हिन्दी',
+  id: 'Bahasa Indonesia',
+  ar: 'العربية',
+};
+
 let cur: Lang = 'en';
+
 export function initLang(): void {
-  let s: string | null = null; try { s = localStorage.getItem('odds-lang'); } catch { /* private mode */ }
-  const want = [s ?? '', ...navigator.languages].map((l) => l.slice(0, 2)); setLang((want.find((l) => l in LANGS) as Lang) ?? 'en', false);
+  let s: string | null = null;
+  try {
+    s = localStorage.getItem('odds-lang');
+  } catch {
+    /* private mode */
+  }
+  const want = [s ?? '', ...navigator.languages].map((l) => l.slice(0, 2));
+  setLang((want.find((l) => l in LANGS) as Lang) ?? 'en', false);
 }
-export function setLang(l: Lang, keep = true): void { cur = l; document.documentElement.lang = l; if (keep) try { localStorage.setItem('odds-lang', l); } catch { /* private mode */ } }
+
+export function setLang(l: Lang, keep = true): void {
+  cur = l;
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  if (keep)
+    try {
+      localStorage.setItem('odds-lang', l);
+    } catch {
+      /* private mode */
+    }
+}
+
 export const L = (): Dict => LANGS[cur];
 export const lang = (): Lang => cur;
-export const fill = (s: string, p: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (_, k: string) => String(p[k] ?? ''));
+export const fill = (s: string, p: Record<string, string | number>): string =>
+  s.replace(/\{(\w+)\}/g, (_, k: string) => String(p[k] ?? ''));
+
 /** Three figures are as many as the sources can carry, so big numbers are rounded to three. */
-export function num(n: number): string { const v = n >= 1000 ? Number(n.toPrecision(3)) : n; return new Intl.NumberFormat(cur, { maximumFractionDigits: v < 10 ? 1 : 0 }).format(v); }
+export function num(n: number): string {
+  const v = n >= 1000 ? Number(n.toPrecision(3)) : n;
+  return new Intl.NumberFormat(`${cur}-u-nu-latn`, { maximumFractionDigits: v < 10 ? 1 : 0 }).format(v);
+}
+
 /** Never claims a full 100%. */
-export function rarerPct(p: number): string { return new Intl.NumberFormat(cur, { maximumFractionDigits: 2 }).format(p >= 99 ? Math.min(99.99, Math.floor(p * 100) / 100) : Math.round(p)); }
+export function rarerPct(p: number): string {
+  return new Intl.NumberFormat(`${cur}-u-nu-latn`, { maximumFractionDigits: 2 }).format(
+    p >= 99 ? Math.min(99.99, Math.floor(p * 100) / 100) : Math.round(p),
+  );
+}

@@ -3,8 +3,18 @@ import type { Answers } from './odds.ts';
 
 type V3 = [number, number, number];
 const rgb = (h: string): V3 => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2) as V3;
+
 // outer ring, inner glow, for: brown, blue, hazel, amber, grey, green, two colours
-export const EYE: [string, string][] = [['#6b3a1c', '#c07a38'], ['#2f6fb0', '#a9d4ea'], ['#5f7038', '#c08a3c'], ['#b06a14', '#f2b944'], ['#6d7f8c', '#c6d2d6'], ['#2f7f55', '#b5cf6a'], ['#2f6fb0', '#a9d4ea']];
+export const EYE: [string, string][] = [
+  ['#6b3a1c', '#c07a38'],
+  ['#2f6fb0', '#a9d4ea'],
+  ['#5f7038', '#c08a3c'],
+  ['#b06a14', '#f2b944'],
+  ['#6d7f8c', '#c6d2d6'],
+  ['#2f7f55', '#b5cf6a'],
+  ['#2f6fb0', '#a9d4ea'],
+];
+
 export const HAIR = ['#4a4440', '#7a4a2a', '#e8c87a', '#d9561f'];
 
 const FRAG = `precision highp float;
@@ -83,52 +93,166 @@ void main(){
   gl_FragColor = vec4(pow(max(col, 0.), vec3(1. / 2.2)), 1.);
 }`;
 
-const NAMES = ['uSplit', 'uHairOn', 'uTwist', 'uTwin', 'uNotch', 'uSun', 'uWave', 'uVoid', 'uGalaxy', 'uSyn', 'uTeeth', 'uDots', 'uLang', 'uGold'] as const;
+const NAMES = [
+  'uSplit',
+  'uHairOn',
+  'uTwist',
+  'uTwin',
+  'uNotch',
+  'uSun',
+  'uWave',
+  'uVoid',
+  'uGalaxy',
+  'uSyn',
+  'uTeeth',
+  'uDots',
+  'uLang',
+  'uGold',
+] as const;
 type Num = Record<(typeof NAMES)[number], number>;
-interface State { n: Num; A: V3; B: V3; A2: V3; B2: V3; hair: V3; blood: [number, number]; seed: number }
+
+interface State {
+  n: Num;
+  A: V3;
+  B: V3;
+  A2: V3;
+  B2: V3;
+  hair: V3;
+  blood: [number, number];
+  seed: number;
+}
 
 export function look(a: Answers): State {
   const v = (i: number) => a[i] ?? -1;
-  const e = v(0) < 0 ? 4 : v(0), split = e === 6;
+  const e = v(0) < 0 ? 4 : v(0);
+  const split = e === 6;
   const seed = a.reduce<number>((s, x, i) => s + ((x ?? 0) + 1) * (i * 1.37 + 0.61), 0) % 50;
   return {
-    A: rgb(EYE[e][0]), B: rgb(EYE[e][1]), A2: rgb(EYE[0][0]), B2: rgb(EYE[0][1]), hair: rgb(HAIR[Math.max(0, v(1))]), seed,
+    A: rgb(EYE[e][0]),
+    B: rgb(EYE[e][1]),
+    A2: rgb(EYE[0][0]),
+    B2: rgb(EYE[0][1]),
+    hair: rgb(HAIR[Math.max(0, v(1))]),
+    seed,
     blood: v(3) < 0 ? [0, 0] : [[1, 2, 3, 4][v(3) % 4], v(3) > 3 ? 1 : 0],
-    n: { uSplit: split ? 1 : 0, uHairOn: v(1) < 0 ? 0 : 1, uTwist: v(2) === 0 ? 0.75 : v(2) === 1 ? -0.75 : 0, uTwin: v(4) === 1 ? 1 : 0, uNotch: v(5) === 1 ? 1 : 0, uSun: v(6) === 1 ? 1 : 0, uWave: v(7) === 0 ? 1 : 0, uVoid: v(8) === 2 ? 1 : v(8) === 1 ? 0.4 : 0, uGalaxy: v(8) === 3 ? 1 : v(8) === 0 ? 0.12 : 0, uSyn: v(9) === 1 ? 1 : 0, uTeeth: v(10) === 1 ? 1 : 0, uDots: v(11) === 1 ? 1 : 0, uLang: v(12) + 1, uGold: v(13) === 1 ? 1 : 0 },
+    n: {
+      uSplit: split ? 1 : 0,
+      uHairOn: v(1) < 0 ? 0 : 1,
+      uTwist: v(2) === 0 ? 0.75 : v(2) === 1 ? -0.75 : 0,
+      uTwin: v(4) === 1 ? 1 : 0,
+      uNotch: v(5) === 1 ? 1 : 0,
+      uSun: v(6) === 1 ? 1 : 0,
+      uWave: v(7) === 0 ? 1 : 0,
+      uVoid: v(8) === 2 ? 1 : v(8) === 1 ? 0.4 : 0,
+      uGalaxy: v(8) === 3 ? 1 : v(8) === 0 ? 0.12 : 0,
+      uSyn: v(9) === 1 ? 1 : 0,
+      uTeeth: v(10) === 1 ? 1 : 0,
+      uDots: v(11) === 1 ? 1 : 0,
+      uLang: v(12) + 1,
+      uGold: v(13) === 1 ? 1 : 0,
+    },
   };
 }
+
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 export class Iris {
   private gl: WebGLRenderingContext;
   private loc = new Map<string, WebGLUniformLocation | null>();
-  cur: State; to: State;
+  cur: State;
+  to: State;
   bg: V3 = [0.004, 0.006, 0.01];
-  private lx = 0; private ly = 0; tx = 0; ty = 0;
-  constructor(readonly cv: HTMLCanvasElement, a: Answers = []) {
+  private lx = 0;
+  private ly = 0;
+  tx = 0;
+  ty = 0;
+
+  constructor(
+    readonly cv: HTMLCanvasElement,
+    a: Answers = [],
+  ) {
     const gl = cv.getContext('webgl', { antialias: false, preserveDrawingBuffer: true });
     if (!gl) throw new Error('no webgl');
     this.gl = gl;
-    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; };
+
+    const sh = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
+      return s;
+    };
+
     const pr = gl.createProgram()!;
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); gl.useProgram(pr);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-    for (const n of ['uRes', 'uC', 'uLook', 'uS', 'uT', 'uPupil', 'uA', 'uB', 'uA2', 'uB2', 'uHair', 'uBg', 'uBlood', 'uSeed', 'uClear', ...NAMES]) this.loc.set(n, gl.getUniformLocation(pr, n));
-    this.to = look(a); this.cur = look(a);
+    gl.attachShader(
+      pr,
+      sh(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'),
+    );
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(pr);
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const l = gl.getAttribLocation(pr, 'p');
+    gl.enableVertexAttribArray(l);
+    gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    for (const n of [
+      'uRes',
+      'uC',
+      'uLook',
+      'uS',
+      'uT',
+      'uPupil',
+      'uA',
+      'uB',
+      'uA2',
+      'uB2',
+      'uHair',
+      'uBg',
+      'uBlood',
+      'uSeed',
+      'uClear',
+      ...NAMES,
+    ])
+      this.loc.set(n, gl.getUniformLocation(pr, n));
+    this.to = look(a);
+    this.cur = look(a);
   }
-  set(a: Answers, now = false): void { this.to = look(a); if (now) this.cur = look(a); }
+
+  set(a: Answers, now = false): void {
+    this.to = look(a);
+    if (now) this.cur = look(a);
+  }
+
   /** cx, cy, s in canvas pixels, y down. */
   draw(t: number, dt: number, cx: number, cy: number, s: number, marks = 1): void {
-    const gl = this.gl, c = this.cur, o = this.to, k = 1 - Math.exp(-dt * 4.5);
+    const gl = this.gl;
+    const c = this.cur;
+    const o = this.to;
+    const k = 1 - Math.exp(-dt * 4.5);
     for (const n of NAMES) c.n[n] = mix(c.n[n], o.n[n], k);
-    for (const n of ['A', 'B', 'A2', 'B2', 'hair'] as const) for (let i = 0; i < 3; i++) c[n][i] = mix(c[n][i], o[n][i], k);
+    for (const n of ['A', 'B', 'A2', 'B2', 'hair'] as const)
+      for (let i = 0; i < 3; i++) c[n][i] = mix(c[n][i], o[n][i], k);
     c.blood = o.blood;
-    this.lx = mix(this.lx, this.tx, k); this.ly = mix(this.ly, this.ty, k);
+    this.lx = mix(this.lx, this.tx, k);
+    this.ly = mix(this.ly, this.ty, k);
     const u = (n: string) => this.loc.get(n) ?? null;
     gl.viewport(0, 0, this.cv.width, this.cv.height);
-    gl.uniform2f(u('uRes'), this.cv.width, this.cv.height); gl.uniform2f(u('uC'), cx, this.cv.height - cy); gl.uniform1f(u('uS'), s); gl.uniform1f(u('uT'), t); gl.uniform2f(u('uLook'), this.lx, this.ly);
-    gl.uniform1f(u('uPupil'), Math.sin(t * 0.7) * 0.5 + Math.sin(t * 1.9) * 0.15); gl.uniform1f(u('uSeed'), 7.3); gl.uniform1f(u('uClear'), marks);
-    gl.uniform3fv(u('uA'), c.A); gl.uniform3fv(u('uB'), c.B); gl.uniform3fv(u('uA2'), c.A2); gl.uniform3fv(u('uB2'), c.B2); gl.uniform3fv(u('uHair'), c.hair); gl.uniform3fv(u('uBg'), this.bg); gl.uniform2fv(u('uBlood'), c.blood);
+    gl.uniform2f(u('uRes'), this.cv.width, this.cv.height);
+    gl.uniform2f(u('uC'), cx, this.cv.height - cy);
+    gl.uniform1f(u('uS'), s);
+    gl.uniform1f(u('uT'), t);
+    gl.uniform2f(u('uLook'), this.lx, this.ly);
+    gl.uniform1f(u('uPupil'), Math.sin(t * 0.7) * 0.5 + Math.sin(t * 1.9) * 0.15);
+    gl.uniform1f(u('uSeed'), 7.3);
+    gl.uniform1f(u('uClear'), marks);
+    gl.uniform3fv(u('uA'), c.A);
+    gl.uniform3fv(u('uB'), c.B);
+    gl.uniform3fv(u('uA2'), c.A2);
+    gl.uniform3fv(u('uB2'), c.B2);
+    gl.uniform3fv(u('uHair'), c.hair);
+    gl.uniform3fv(u('uBg'), this.bg);
+    gl.uniform2fv(u('uBlood'), c.blood);
     for (const n of NAMES) gl.uniform1f(u(n), c.n[n]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
